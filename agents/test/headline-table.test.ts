@@ -43,7 +43,7 @@ const wording = (): WriterOutput => ({ cells: [
   ...placeholderWriter(3, false).cells,
 ] });
 
-test("the table carries its source, and every name has all eight languages, a dictionary No. and a ja_easy paraphrase marked unreviewed", () => {
+test("the table carries its source, and every name has all eight languages, a dictionary No. and a ja_easy paraphrase, in a table marked reviewed", () => {
   const table = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "data/jma/warning-names.json"), "utf8"));
   assert.equal(table.source.page, "https://www.data.jma.go.jp/developer/multilingual.html");
   assert.match(table.source.credit, /気象庁「多言語辞書」を加工して作成/);
@@ -51,7 +51,7 @@ test("the table carries its source, and every name has all eight languages, a di
   assert.match(table.source.retrieved, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(warningNames().cancel.no, 20);
   const easy = jaEasyNames();
-  assert.equal(easy.reviewed, false);
+  assert.equal(easy.reviewed, true);
   assert.deepEqual(easy.names.map((n) => warningKey(n.ja)).sort(), warningNames().names.map((n) => warningKey(n.ja)).sort());
   for (const row of warningNames().names) {
     assert.ok(Number.isInteger(row.no), row.ja);
