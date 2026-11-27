@@ -89,7 +89,7 @@ test("a name spelt with half-width digits or spaces is the same name", () => {
 test("an all-clear joins the warning's entry and the entry for 解除 in each language's one form", () => {
   const text = headlineText(heavyRain("レベル２大雨注意報", "10", "cleared", null), "17204");
   assert.equal(text.ja, "レベル２大雨注意報解除");
-  assert.equal(text.ja_easy, "おおあめ ちゅういほう おわり");
+  assert.equal(text.ja_easy, "レベル２ おおあめ ちゅういほう おわり");
   assert.equal(text.en, "Level 2 Advisory (Heavy Rain): Cancel");
   assert.equal(text.zh_hans, "等级2 大雨注意报解除");
   assert.equal(text.ko, "레벨 2 호우 주의보 해제");
