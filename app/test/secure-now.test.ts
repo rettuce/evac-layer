@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { after, before, describe, test } from 'node:test'
 import type { Shape } from '../layout/types.ts'
-import { SERVER_ENTRY, startServer } from './helpers.ts'
+import { SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -27,8 +27,11 @@ describe('level 5 (secure-now) keeps the shelter and the direction on every shap
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   async function render(shape: Shape) {

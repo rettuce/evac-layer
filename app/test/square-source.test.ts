@@ -3,7 +3,7 @@ import type { ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { after, before, describe, test } from 'node:test'
-import { SERVER_ENTRY, startServer } from './helpers.ts'
+import { SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -26,8 +26,11 @@ describe('the 1:1 face carries its source line on the language band', { skip }, 
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   for (const [aspect, width, height] of [['1:1', 1080, 1080], ['4:5', 1080, 1350]] as const) {

@@ -6,7 +6,7 @@ import { after, before, describe, test } from 'node:test'
 import { formatCoords } from '../layout/ambient/overlay.ts'
 import { AMBIENT_SCENES } from '../layout/ambient/registry.ts'
 import { parseCrop, parseRoom, roomSeedKey } from '../layout/ambient/room.ts'
-import { SERVER_ENTRY, startServer } from './helpers.ts'
+import { SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -39,14 +39,9 @@ describe('screens cut from one room canvas', { skip }, () => {
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    const chrome = browser?.process()
     try {
-      await browser?.close()
+      await closeBrowser(browser)
     } finally {
-      // Chrome hands its stdout and stderr to GoogleUpdater and crashpad, which outlive it by minutes, and the
-      // open read ends would keep this test process from exiting until they do.
-      chrome?.stdout?.destroy()
-      chrome?.stderr?.destroy()
       child?.kill()
     }
   })
