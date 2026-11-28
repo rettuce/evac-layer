@@ -39,8 +39,16 @@ describe('screens cut from one room canvas', { skip }, () => {
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    const chrome = browser?.process()
+    try {
+      await browser?.close()
+    } finally {
+      // Chrome hands its stdout and stderr to GoogleUpdater and crashpad, which outlive it by minutes, and the
+      // open read ends would keep this test process from exiting until they do.
+      chrome?.stdout?.destroy()
+      chrome?.stderr?.destroy()
+      child?.kill()
+    }
   })
 
   const SCENE_QUERY = 'clock=virtual&t=5000&mode=scenario&scenario=ambient&overlay=none'
