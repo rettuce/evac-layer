@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { layoutDigest } from '../layout/gate.ts'
-import { APP_DIR, SERVER_ENTRY, postJson, startServer } from './helpers.ts'
+import { APP_DIR, SERVER_ENTRY, closeBrowser, postJson, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -188,8 +188,11 @@ describe('/screen?site=<id>&mode=live', { skip: skip || (!existsSync(CHROME_PATH
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   test('shows the posted bulletin and returns to ambient on clear', async () => {

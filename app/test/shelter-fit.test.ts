@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import { after, before, describe, test } from 'node:test'
 import type { Shape } from '../layout/types.ts'
-import { SERVER_ENTRY, startServer } from './helpers.ts'
+import { SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -56,8 +56,11 @@ describe('a shelter name is set smaller until it fits on one line', { skip }, ()
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   for (const shape of Object.keys(SIZES) as Shape[]) {
@@ -103,8 +106,11 @@ describe('the distance gives way only to a name that still breaks at its floor',
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   const CASES: [string, string, Shape, { lines: number; distancePx: number }][] = [

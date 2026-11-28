@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { SHAPES } from '../layout/shapes.ts'
 import type { EvacScreen, Shape } from '../layout/types.ts'
-import { APP_DIR, SERVER_ENTRY, startServer } from './helpers.ts'
+import { APP_DIR, SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -43,8 +43,11 @@ describe('a site without facing shows the way on a north-fixed dial on every sha
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   async function render(screen: EvacScreen): Promise<Read> {
