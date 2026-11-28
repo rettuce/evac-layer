@@ -6,7 +6,7 @@ import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
-import { APP_DIR, SERVER_ENTRY, postJson, startServer } from './helpers.ts'
+import { APP_DIR, SERVER_ENTRY, closeBrowser, postJson, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -54,8 +54,11 @@ describe('live screen when the server goes away', { skip }, () => {
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   test('keeps showing the alert, marks itself stale, and resyncs when the server returns', async () => {

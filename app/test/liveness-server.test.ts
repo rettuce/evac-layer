@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import type { ChildProcess } from 'node:child_process'
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { createServer as createHttpServer } from 'node:http'
 import { tmpdir } from 'node:os'
@@ -309,6 +309,8 @@ describe('notices that something has stopped', { skip }, () => {
     await until('a notice once the threshold has passed', () => idleNotices().length >= 1)
     assert.ok(Date.now() - started >= 11000)
     assert.ok(idleNotices()[0]!.includes(lastRequest), 'the last request from before the restart is named')
+    const noticeFile = join(dataDir, 'live', 'notify', 'feed-idle.json')
+    await until('the notice recorded as sent', () => existsSync(noticeFile) && JSON.parse(readFileSync(noticeFile, 'utf8')).channels?.slack?.count === 1)
 
     await stop(child)
     ;({ base, child } = await serve(env, dataDir))

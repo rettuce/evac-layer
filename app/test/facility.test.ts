@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, describe, test } from 'node:test'
 import { APP_DIR, SERVER_ENTRY, freePort, postJson, startServer } from './helpers.ts'
+import { stop } from './notify-helpers.ts'
 
 const BULLETIN = 'TEST-FAC-1'
 const OPERATOR_TOKEN = 'operator-token-for-tests'
@@ -108,7 +109,7 @@ describe('facility credentials', { skip }, () => {
     ;({ base, child } = await startServer({ NUXT_DATA_DIR: dataDir, NUXT_ADMIN_TOKEN: OPERATOR_TOKEN, NUXT_WEBHOOK_ALLOW_PRIVATE: '1' }))
   })
   after(async () => {
-    child?.kill()
+    await stop(child)
     await rm(root, { recursive: true, force: true })
   })
 
@@ -302,7 +303,7 @@ describe('loopback admin and facility tokens', { skip }, () => {
     ;({ base, child } = await startServer({ NUXT_DATA_DIR: dataDir, NUXT_ADMIN_TOKEN: '' }))
   })
   after(async () => {
-    child?.kill()
+    await stop(child)
     await rm(root, { recursive: true, force: true })
   })
 

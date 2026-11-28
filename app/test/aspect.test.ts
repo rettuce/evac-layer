@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 import { after, before, describe, test } from 'node:test'
 import { shapeForViewport, viewportFromQuery } from '../layout/shapes.ts'
 import type { Shape } from '../layout/types.ts'
-import { SERVER_ENTRY, startServer } from './helpers.ts'
+import { SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -38,8 +38,11 @@ describe('any aspect keeps the guidance', { skip }, () => {
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   async function render(aspect: string) {

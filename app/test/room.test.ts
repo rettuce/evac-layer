@@ -6,7 +6,7 @@ import { after, before, describe, test } from 'node:test'
 import { formatCoords } from '../layout/ambient/overlay.ts'
 import { AMBIENT_SCENES } from '../layout/ambient/registry.ts'
 import { parseCrop, parseRoom, roomSeedKey } from '../layout/ambient/room.ts'
-import { SERVER_ENTRY, startServer } from './helpers.ts'
+import { SERVER_ENTRY, closeBrowser, startServer } from './helpers.ts'
 
 const require = createRequire(import.meta.url)
 const puppeteer = require('puppeteer-core') as typeof import('puppeteer-core')
@@ -39,8 +39,11 @@ describe('screens cut from one room canvas', { skip }, () => {
     browser = await puppeteer.launch({ executablePath: CHROME_PATH })
   })
   after(async () => {
-    await browser?.close()
-    child?.kill()
+    try {
+      await closeBrowser(browser)
+    } finally {
+      child?.kill()
+    }
   })
 
   const SCENE_QUERY = 'clock=virtual&t=5000&mode=scenario&scenario=ambient&overlay=none'

@@ -2,6 +2,7 @@ import { type ChildProcess, spawn } from 'node:child_process'
 import { createServer } from 'node:net'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { Browser } from 'puppeteer-core'
 
 export const APP_DIR = fileURLToPath(new URL('..', import.meta.url))
 export const REPO_ROOT = join(APP_DIR, '..')
@@ -34,4 +35,16 @@ export async function startServer(env: Record<string, string>, fixedPort?: numbe
 
 export function postJson(base: string, path: string, body: unknown, headers: Record<string, string> = {}) {
   return fetch(`${base}${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
+}
+
+// Chrome hands its stdout and stderr to GoogleUpdater and crashpad, which outlive it by minutes, and the
+// open read ends would keep this test process from exiting until they do.
+export async function closeBrowser(browser: Browser | undefined): Promise<void> {
+  const chrome = browser?.process()
+  try {
+    await browser?.close()
+  } finally {
+    chrome?.stdout?.destroy()
+    chrome?.stderr?.destroy()
+  }
 }
